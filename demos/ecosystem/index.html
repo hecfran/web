@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ecosystem Balance — Hector O'Franco</title>
+  <meta name="description" content="Educational predator–prey simulation: rabbits, foxes, and hunters on a grid. See why population cycles, collapses, and recoveries emerge from simple ecological rules — with tunable parameters and live charts.">
+  <link rel="icon" href="../../img/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../../img/logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-M3TV3Z6VV7"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date()); gtag('config', 'G-M3TV3Z6VV7');
+  </script>
+</head>
+<body>
+  <header>
+    <div class="header-brand">
+      <a class="header-logo" href="../../index.html" title="Home">HF</a>
+      <div>
+        <div class="header-title">Ecosystem Balance</div>
+        <div class="header-meta">Rabbits · Foxes · Hunters — predator–prey simulation</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="badge">2026</span>
+      <a class="back-link" href="../../index.html">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+        Home
+      </a>
+    </div>
+  </header>
+
+<main>
+    <section class="intro">
+      <h1>Balance Between Rabbits, Foxes &amp; Hunters</h1>
+      <p>
+        Ecosystems are shaped by relationships rather than by any single species. This interactive
+        model makes those relationships visible: green cells represent herbivores
+        (<strong id="label-green-ref">rabbits</strong>), red cells represent carnivores
+        (<strong id="label-red-ref">foxes</strong>), and blue cells represent top predators
+        (<strong id="label-blue-ref">hunters</strong>) that can hunt both groups. Together they form
+        a simple food web in which every population affects the opportunities and survival of the others.
+      </p>
+      <p>
+        The rules are deliberately small and understandable. Each creature moves to a neighboring cell;
+        predators eat prey they encounter, adults reproduce, young creatures mature, and unfed predators
+        eventually starve. Yet these local actions can produce large-scale cycles, sudden collapses,
+        recoveries, and extinctions. No creature plans the outcome and no central controller manages the
+        world: the patterns <em>emerge</em> from thousands of individual interactions.
+      </p>
+      <ul class="intro-list">
+        <li><strong>Feedback and population cycles.</strong> More prey can support more predators, but
+          rising predator numbers then reduce the prey population. Food becomes scarce, predators decline,
+          and prey may recover—creating the familiar delayed waves of predator–prey systems.</li>
+        <li><strong>Scarcity, limits, and tipping points.</strong> Populations cannot grow without
+          consequences. Small changes to reproduction, maturity, or starvation can separate a resilient
+          ecosystem from runaway growth or extinction.</li>
+        <li><strong>Trophic cascades.</strong> Changing the number or behavior of top predators can
+          indirectly increase one species while reducing another, showing how pressure travels through
+          an entire food web.</li>
+        <li><strong>Chance and spatial structure.</strong> Two runs with identical settings may develop
+          differently because encounters are local and movement is random. The square and hexagonal worlds
+          also show how neighborhood geometry can influence who meets whom.</li>
+        <li><strong>The value and limits of models.</strong> Like Lotka–Volterra equations, this simulation
+          simplifies reality so that important mechanisms are easier to study. Real ecosystems also include
+          seasons, migration, disease, habitat quality, and learned behavior—factors intentionally omitted here.</li>
+      </ul>
+      <p>
+        Learning comes from experimentation. Change one setting at a time, predict what will happen, and
+        compare that prediction with the board and population charts. Try removing predators, increasing
+        reproduction, shortening starvation time, or introducing immortal hunters. The goal is not to find
+        one “correct” balance, but to understand <em>why</em> different conditions produce different outcomes—a
+        form of systems thinking that also applies to epidemiology, economics, climate science, and AI.
+      </p>
+    </section>
+
+    <!-- Configuration panel -->
+    <section class="panel config-panel" id="config-panel">
+      <h2>Configuration</h2>
+      <p class="hint">Adjust parameters, then press <strong>Start</strong>. Parameters can be <code>0</code> (instant maturity, no spawn chance, etc.).</p>
+
+      <div class="config-grid">
+        <fieldset>
+          <legend>World</legend>
+          <label>Grid width
+            <input type="number" id="cfg-width" min="10" max="1000" value="500" step="10">
+          </label>
+          <label>Grid height
+            <input type="number" id="cfg-height" min="10" max="1000" value="500" step="10">
+          </label>
+          <label>Cell shape
+            <select id="cfg-shape">
+              <option value="square">Square</option>
+              <option value="hex" selected>Hexagonal</option>
+            </select>
+          </label>
+          <label>Graph history (turns)
+            <input type="number" id="cfg-history" min="10" max="5000" value="600" step="10">
+          </label>
+          <p class="field-note">Left↔right wrap on square maps; top/bottom are walls. Hexagonal mode uses a hex-shaped board of hex cells (6 neighbors each).</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Species labels</legend>
+          <label>Green
+            <input type="text" id="cfg-label-green" value="Rabbits" maxlength="24">
+          </label>
+          <label>Red
+            <input type="text" id="cfg-label-red" value="Foxes" maxlength="24">
+          </label>
+          <label>Blue
+            <input type="text" id="cfg-label-blue" value="Hunters" maxlength="24">
+          </label>
+        </fieldset>
+
+        <fieldset class="spawn-fieldset">
+          <legend>Initial spawn</legend>
+          <div class="pct-row">
+            <span class="swatch green"></span>
+            <span class="pct-name dyn-green">Rabbits</span>
+            <span class="input-with-suffix">
+              <input type="number" id="cfg-p-green" min="0" max="100" value="20" step="0.1" aria-label="Green spawn percent">
+              <span class="suffix">%</span>
+            </span>
+          </div>
+          <div class="pct-row">
+            <span class="swatch red"></span>
+            <span class="pct-name dyn-red">Foxes</span>
+            <span class="input-with-suffix">
+              <input type="number" id="cfg-p-red" min="0" max="100" value="5" step="0.1" aria-label="Red spawn percent">
+              <span class="suffix">%</span>
+            </span>
+          </div>
+          <div class="pct-row">
+            <span class="swatch blue"></span>
+            <span class="pct-name dyn-blue">Hunters</span>
+            <span class="input-with-suffix">
+              <input type="number" id="cfg-p-blue" min="0" max="100" value="0.1" step="0.1" aria-label="Blue spawn percent">
+              <span class="suffix">%</span>
+            </span>
+          </div>
+          <p class="field-note">0% = that color never appears (its charts stay hidden).</p>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="swatch green"></span> <span class="dyn-green">Rabbits</span> (herbivores)</legend>
+          <label id="lbl-g-repro">Reproduce every N turns
+            <input type="number" id="cfg-g-repro" min="0" max="999" value="5">
+          </label>
+          <label id="lbl-g-mature">Young → adult (turns, 0 = no young)
+            <input type="number" id="cfg-g-mature" min="0" max="999" value="0">
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="cfg-g-spontaneous">
+            <span class="toggle-bar" aria-hidden="true"></span>
+            <span>Spontaneous mode (no breeding — empty cells become green)</span>
+          </label>
+          <div class="pct-row" id="row-g-spawn">
+            <span></span>
+            <span class="pct-name">Convert / turn</span>
+            <span class="input-with-suffix">
+              <input type="number" id="cfg-g-spawn-pct" min="0" max="100" value="0.5" step="0.1" aria-label="Spontaneous convert percent">
+              <span class="suffix">%</span>
+            </span>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="swatch red"></span> <span class="dyn-red">Foxes</span> (carnivores)</legend>
+          <label class="toggle-row">
+            <input type="checkbox" id="cfg-r-repro-turns" checked>
+            <span class="toggle-bar" aria-hidden="true"></span>
+            <span>Reproduce after N turns (instead of eating to reproduce)</span>
+          </label>
+          <label id="lbl-r-eats">Eats to reproduce
+            <input type="number" id="cfg-r-eats" min="0" max="999" value="3">
+          </label>
+          <label id="lbl-r-repro" hidden>Reproduce every N turns
+            <input type="number" id="cfg-r-repro" min="1" max="999" value="25">
+          </label>
+          <label>Die after N turns without food
+            <input type="number" id="cfg-r-starve" min="0" max="999" value="20">
+          </label>
+          <label>Young → adult (turns, 0 = no young)
+            <input type="number" id="cfg-r-mature" min="0" max="999" value="0">
+          </label>
+          <p class="field-note" id="note-r-repro">When the toggle is on, N must be greater than starve turns — without food they die before a pure timer birth.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="swatch blue"></span> <span class="dyn-blue">Hunters</span> (hypercarnivores)</legend>
+          <label class="toggle-row" id="lbl-b-repro-turns">
+            <input type="checkbox" id="cfg-b-repro-turns">
+            <span class="toggle-bar" aria-hidden="true"></span>
+            <span>Reproduce after N turns (instead of eating to reproduce)</span>
+          </label>
+          <label id="lbl-b-eats">Eats to reproduce
+            <input type="number" id="cfg-b-eats" min="0" max="999" value="5">
+          </label>
+          <label id="lbl-b-repro" hidden>Reproduce every N turns
+            <input type="number" id="cfg-b-repro" min="1" max="999" value="35">
+          </label>
+          <label id="lbl-b-starve">Die after N turns without food
+            <input type="number" id="cfg-b-starve" min="0" max="999" value="30">
+          </label>
+          <label id="lbl-b-mature">Young → adult (turns, 0 = no young)
+            <input type="number" id="cfg-b-mature" min="0" max="999" value="0">
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="cfg-b-immortal" checked>
+            <span class="toggle-bar" aria-hidden="true"></span>
+            <span>Never reproduce and never die</span>
+          </label>
+          <p class="field-note" id="note-b-repro">When the toggle is on, N must be greater than starve turns — without food they die before a pure timer birth.</p>
+        </fieldset>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="btn-start" class="btn primary">Start</button>
+        <button type="button" id="btn-pause" class="btn" disabled>Pause</button>
+        <button type="button" id="btn-step" class="btn" disabled>Step</button>
+        <button type="button" id="btn-reset" class="btn">Reset</button>
+        <div class="speed-control" title="Pause after each turn so the page stays responsive">
+          <label for="cfg-tick-ms">Pause between turns</label>
+          <input type="range" id="cfg-tick-slider" min="0" max="2000" value="100" step="10">
+          <span class="input-with-suffix speed-ms">
+            <input type="number" id="cfg-tick-ms" min="0" max="5000" value="100" step="10">
+            <span class="suffix">ms</span>
+          </span>
+        </div>
+      </div>
+      <p class="field-note speed-note">Change speed anytime (including while running). Higher ms = slower, smoother UI. Populations grow over time, so each turn can take longer as more dots appear.</p>
+    </section>
+
+    <!-- Board -->
+    <section class="sim-row">
+      <div class="canvas-wrap resizable-world" id="canvas-wrap">
+        <div class="canvas-toolbar">
+          <span class="field-note">Drag corner to resize the board · GPU display when available · left↔right wrap only</span>
+        </div>
+        <div class="world-stage">
+          <canvas id="world" width="640" height="640" aria-label="Ecosystem grid"></canvas>
+          <canvas id="world-hex" width="640" height="640" aria-label="Hexagonal ecosystem grid" hidden></canvas>
+        </div>
+        <div class="legend" id="board-legend"></div>
+      </div>
+    </section>
+
+    <!-- Charts + live counts -->
+    <section class="charts" id="charts">
+      <div class="charts-header">
+        <div>
+          <h2 id="charts-title">Population history (last 600 turns)</h2>
+          <p class="hint chart-hint">Drag any chart corner to resize — all charts match that size. Flat (unchanging) series are hidden.</p>
+        </div>
+        <div class="live-stats" id="live-stats">
+          <h2>Live counts</h2>
+          <div class="stat-line">
+            <span class="dyn-green">Rabbits</span>
+            <strong id="st-green">0</strong>
+            <span class="stat-pct" id="st-green-pct">0%</span>
+            <small>(adult <span id="st-green-a">0</span> · young <span id="st-green-y">0</span>)</small>
+          </div>
+          <div class="stat-line">
+            <span class="dyn-red">Foxes</span>
+            <strong id="st-red">0</strong>
+            <span class="stat-pct" id="st-red-pct">0%</span>
+            <small>(adult <span id="st-red-a">0</span> · young <span id="st-red-y">0</span>)</small>
+          </div>
+          <div class="stat-line">
+            <span class="dyn-blue">Hunters</span>
+            <strong id="st-blue">0</strong>
+            <span class="stat-pct" id="st-blue-pct">0%</span>
+            <small>(adult <span id="st-blue-a">0</span> · young <span id="st-blue-y">0</span>)</small>
+          </div>
+          <div class="stat-line muted">Grid <strong id="st-pixels">0</strong> cells · density can exceed 100% when stacked</div>
+          <div class="stat-line muted">Turn <strong id="st-turn">0</strong> · last tick <strong id="st-ms">—</strong> ms</div>
+          <div class="stat-line muted">Hunted this turn <strong id="st-eaten">0</strong> · Died this turn <strong id="st-died">0</strong></div>
+        </div>
+      </div>
+      <div class="chart-grid" id="chart-grid">
+        <div class="chart-card resizable" data-chart="total" id="card-total">
+          <h3>All species</h3>
+          <canvas id="chart-total" width="400" height="180"></canvas>
+        </div>
+        <div class="chart-card resizable" data-chart="green-split" id="card-green-split">
+          <h3><span class="dyn-green">Rabbits</span> — adult vs young</h3>
+          <canvas id="chart-green-split" width="400" height="180"></canvas>
+        </div>
+        <div class="chart-card resizable" data-chart="red-split" id="card-red-split">
+          <h3><span class="dyn-red">Foxes</span> — adult vs young</h3>
+          <canvas id="chart-red-split" width="400" height="180"></canvas>
+        </div>
+        <div class="chart-card resizable" data-chart="blue-split" id="card-blue-split">
+          <h3><span class="dyn-blue">Hunters</span> — adult vs young</h3>
+          <canvas id="chart-blue-split" width="400" height="180"></canvas>
+        </div>
+        <div class="chart-card resizable" data-chart="pair-gr" id="card-pair-gr">
+          <h3><span class="dyn-green">Rabbits</span> vs <span class="dyn-red">Foxes</span> <small>(dual scale)</small></h3>
+          <canvas id="chart-pair-gr" width="400" height="180"></canvas>
+        </div>
+        <div class="chart-card resizable" data-chart="pair-gb" id="card-pair-gb">
+          <h3><span class="dyn-green">Rabbits</span> vs <span class="dyn-blue">Hunters</span> <small>(dual scale)</small></h3>
+          <canvas id="chart-pair-gb" width="400" height="180"></canvas>
+        </div>
+        <div class="chart-card resizable" data-chart="pair-rb" id="card-pair-rb">
+          <h3><span class="dyn-red">Foxes</span> vs <span class="dyn-blue">Hunters</span> <small>(dual scale)</small></h3>
+          <canvas id="chart-pair-rb" width="400" height="180"></canvas>
+        </div>
+        <div class="chart-card resizable" data-chart="hunter-diet" id="card-hunter-diet">
+          <h3><span class="dyn-blue">Hunters</span> diet — <span class="dyn-green">rabbits</span> vs <span class="dyn-red">foxes</span> eaten <small>(dual scale)</small></h3>
+          <canvas id="chart-hunter-diet" width="400" height="180"></canvas>
+        </div>
+        <div class="chart-card resizable" data-chart="hunted" id="card-hunted">
+          <h3>Hunted prey per turn</h3>
+          <canvas id="chart-hunted" width="400" height="180"></canvas>
+        </div>
+        <div class="chart-card resizable" data-chart="kills" id="card-kills">
+          <h3>Kills by predator</h3>
+          <canvas id="chart-kills" width="400" height="180"></canvas>
+        </div>
+        <div class="chart-card resizable" data-chart="eaten" id="card-eaten">
+          <h3>Hunted detail (prey + hunters)</h3>
+          <canvas id="chart-eaten" width="400" height="180"></canvas>
+        </div>
+        <div class="chart-card resizable" data-chart="died" id="card-died">
+          <h3>Deaths per turn (starvation)</h3>
+          <canvas id="chart-died" width="400" height="180"></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 <a href="../../index.html">Hector O'Franco</a> — Ecosystem Balance demonstrator</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
